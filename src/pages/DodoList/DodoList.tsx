@@ -9,13 +9,17 @@ export const DodoList = () => {
   const [todos, setTodos] = useState<todosInterface[]>([]);
 
   const addTodo = () => {
-    setTodos([...todos, inputValue]);
+    const newTodo: todosInterface = {
+      index: Date.now(),
+      text: inputValue,
+      isEditing: false,
+    };
+    setTodos([...todos, newTodo]);
     setInputValue("");
   };
   const deleteTodo = (index: number) => {
-    const newTodos = [...todos];
-    newTodos.splice(index, 1);
-    setTodos(newTodos);
+    const newTodo = todos.filter((todo) => todo.index !== index);
+    setTodos(newTodo);
   };
   const startEdit = (index: number) => {
     setTodos(
