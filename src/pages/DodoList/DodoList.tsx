@@ -1,6 +1,6 @@
 import { useState } from "react";
 interface todosInterface {
-  index: number;
+  id: number;
   text: string;
   isEditing: boolean;
 }
@@ -9,33 +9,35 @@ export const DodoList = () => {
   const [todos, setTodos] = useState<todosInterface[]>([]);
 
   const addTodo = () => {
-    setTodos([...todos, inputValue]);
+    if (!inputValue.trim()) return;
+    const newTodo: todosInterface = {
+      id: Date.now(),
+      text: inputValue,
+      isEditing: false,
+    };
+    setTodos([...todos, newTodo]);
     setInputValue("");
   };
-  const deleteTodo = (index: number) => {
-    const newTodos = [...todos];
-    newTodos.splice(index, 1);
-    setTodos(newTodos);
+  const deleteTodo = (id: number) => {
+    setTodos(todos.filter((todo) => todo.id !== id));
   };
-  const startEdit = (index: number) => {
+  const startEdit = (id: number) => {
     setTodos(
       todos.map((todo) =>
-        todo.index === index ? { ...todo, isEditing: true } : todo
+        todo.id === id ? { ...todo, isEditing: true } : todo
       )
     );
   };
-  const saveEdit = (index: number) => {
+  const saveEdit = (id: number) => {
     setTodos(
       todos.map((todo) =>
-        todo.index === index ? { ...todo, isEditing: false } : todo
+        todo.id === id ? { ...todo, isEditing: false } : todo
       )
     );
   };
-  const handleEditChange = (index: number, newText: string) => {
+  const handleEditChange = (id: number, newText: string) => {
     setTodos(
-      todos.map((todo) =>
-        todo.index === index ? { ...todo, text: newText } : todo
-      )
+      todos.map((todo) => (todo.id === id ? { ...todo, text: newText } : todo))
     );
   };
 
@@ -55,22 +57,20 @@ export const DodoList = () => {
         <h4>check list here:</h4>
         <ul>
           {todos.map((todo) => (
-            <li key={todo.index}>
+            <li key={todo.id}>
               {todo.isEditing ? (
                 <>
                   <input
                     value={todo.text}
-                    onChange={(e) =>
-                      handleEditChange(todo.index, e.target.value)
-                    }
+                    onChange={(e) => handleEditChange(todo.id, e.target.value)}
                   />
-                  <button onClick={() => saveEdit(todo.index)}>儲存</button>
+                  <button onClick={() => saveEdit(todo.id)}>儲存</button>
                 </>
               ) : (
                 <>
                   <span>{todo.text}</span>
-                  <button onClick={() => deleteTodo(todo.index)}>X</button>
-                  <button onClick={() => startEdit(todo.index)}>編輯</button>
+                  <button onClick={() => deleteTodo(todo.id)}>X</button>
+                  <button onClick={() => startEdit(todo.id)}>編輯</button>
                 </>
               )}
             </li>
